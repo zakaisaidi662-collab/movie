@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KaiFlix</title>
+<style>
+:root{--blue:#0063e5;--blue2:#0483ee;--bg:#040714;--bg2:#0c111b;--panel:#131520;--card:#1a1d29;--muted:#cacaca;--border:#ffffff1a}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at top,#11182d 0%,var(--bg) 55%) fixed,var(--bg);color:#f9f9f9;font-family:"Avenir Next",Avenir,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:hidden;min-height:100vh}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:32px;padding:15px 4.5%;background:linear-gradient(180deg,rgba(4,7,20,.97) 0%,rgba(9,11,19,.88) 100%);backdrop-filter:blur(16px);border-bottom:1px solid #ffffff12}
+h1{position:relative;color:#f9f9f9;font-size:1.85rem;font-weight:900;letter-spacing:1.5px;white-space:nowrap;text-shadow:0 0 24px #0063e580;display:flex;align-items:center;gap:6px}
+h1::before{content:"";position:absolute;top:-6px;left:-6px;right:-6px;height:14px;border-top:2.5px solid #38bdf8;border-radius:50%;opacity:.85;pointer-events:none;box-shadow:0 -4px 14px #0063e566}
+h1 span{color:#38bdf8;font-weight:800}
+#tabs{display:flex;align-items:center;gap:24px;flex:1}
+#tabs button{position:relative;border:0;background:none;color:#cacaca;padding:8px 2px;cursor:pointer;font:inherit;font-size:.88rem;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;transition:color .2s}
+#tabs button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:#f9f9f9;border-radius:2px;transform:scaleX(0);transform-origin:left center;transition:transform .25s cubic-bezier(.25,.46,.45,.94)}
+#tabs button:hover,#tabs button.on{color:#f9f9f9}
+#tabs button:hover::after,#tabs button.on::after{transform:scaleX(1)}
+#tabs button.on{font-weight:700}
+#search{width:min(280px,24vw);min-width:150px;background:rgba(19,21,32,.85);border:1px solid #ffffff26;color:#f9f9f9;border-radius:20px;padding:9px 16px;outline:none;transition:border-color .2s,box-shadow .2s,background .2s}
+#search::placeholder{color:#9ca3af}
+#search:focus{border-color:#0483ee;background:#1a1d29;box-shadow:0 0 0 3px #0063e533}
+input,button,.btn{font:inherit;border-radius:6px;border:1px solid #ffffff26;background:var(--card);color:#f9f9f9;padding:9px 14px;cursor:pointer}
+button{transition:background .2s,border-color .2s,transform .2s,box-shadow .2s}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #38bdf8;outline-offset:3px}
+.red{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:700;letter-spacing:.4px}
+.red:hover{background:var(--blue2);border-color:var(--blue2);box-shadow:0 6px 20px #0063e555}
+#gear{flex:0 0 auto;padding:8px 12px;background:rgba(255,255,255,.06);border-color:#ffffff24;border-radius:50%;width:38px;height:38px;display:grid;place-items:center}
+#gear:hover{background:rgba(255,255,255,.15);border-color:#ffffff55}
+#hero{min-height:min(74vh,720px);display:flex;flex-direction:column;justify-content:flex-end;gap:15px;padding:8% 5% 9%;background-size:cover;background-position:center 22%;position:relative;margin-top:-1px}
+#hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 0%,rgba(4,7,20,.88) 30%,rgba(4,7,20,.32) 66%,rgba(4,7,20,.1) 100%),linear-gradient(0deg,var(--bg) 2%,rgba(4,7,20,.65) 32%,transparent 65%,rgba(4,7,20,.35) 100%);pointer-events:none}
+#hero>*{position:relative;z-index:1}
+#hero .eyebrow{font-size:.78rem;letter-spacing:3.2px;font-weight:800;color:#7dd3fc;text-transform:uppercase}
+#hero h2{font-size:clamp(2.5rem,5.5vw,4.8rem);line-height:1.02;max-width:680px;font-weight:800;letter-spacing:-1px;text-shadow:0 4px 24px #000c}
+#hero p{max-width:580px;line-height:1.58;font-size:1.02rem;color:#e5e7eb;text-shadow:0 2px 8px #000}
+.hero-meta{display:flex;gap:12px;align-items:center;color:#d1d5db;font-size:.92rem;font-weight:500}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+.hero-actions button{padding:13px 26px;font-weight:700;font-size:.95rem;letter-spacing:.9px;text-transform:uppercase;border-radius:6px}
+.hero-actions .red{background:var(--blue);color:#fff;border:0;box-shadow:0 8px 24px #0063e555}
+.hero-actions .red:hover{background:var(--blue2);transform:translateY(-1px)}
+.hero-actions .more{background:rgba(4,7,20,.65);color:#f9f9f9;border:1px solid #f9f9f9aa;backdrop-filter:blur(8px)}
+.hero-actions .more:hover{background:#f9f9f9;color:#040714;border-color:#f9f9f9}
+#hubs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;padding:0 4.5% 22px;position:relative;z-index:3;margin-top:-44px}
+#hero[hidden]+#hubs{margin-top:20px}
+.hub{position:relative;display:flex;align-items:center;justify-content:center;height:86px;border-radius:10px;border:3px solid rgba(249,249,249,.12);background:linear-gradient(180deg,#252a3f 0%,#141724 100%);color:#f9f9f9;font-size:1.02rem;font-weight:800;letter-spacing:1.8px;text-transform:uppercase;box-shadow:rgb(0 0 0 / 69%) 0 20px 26px -10px,rgb(0 0 0 / 73%) 0 12px 10px -10px;overflow:hidden;transition:transform .25s cubic-bezier(.25,.46,.45,.94),border-color .25s,box-shadow .25s}
+.hub::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(0,132,255,.32),transparent 70%);opacity:0;transition:opacity .25s}
+.hub:hover,.hub.on{transform:scale(1.045);border-color:rgba(249,249,249,.82);box-shadow:rgb(0 0 0 / 82%) 0 28px 34px -10px,0 0 24px #0063e544}
+.hub:hover::before,.hub.on::before{opacity:1}
+.hub span{position:relative;z-index:1}
+main{position:relative;z-index:2;padding-bottom:44px}
+section{padding:16px 4.5% 14px;position:relative}
+section h3{font-size:1.22rem;font-weight:700;margin-bottom:12px;letter-spacing:.3px;color:#f9f9f9}
+.row{display:flex;gap:18px;overflow-x:auto;overflow-y:hidden;padding:10px 6px 20px;scrollbar-width:thin;scrollbar-color:#3b4259 transparent;scroll-snap-type:x proximity}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-thumb{background:#3b4259;border-radius:10px}
+.row p{color:#9ca3af}
+.card{flex:0 0 clamp(150px,14.5vw,215px);padding:0;border:3px solid rgba(249,249,249,.09);background:var(--card);border-radius:10px;aspect-ratio:2/3;overflow:hidden;position:relative;transition:transform .26s cubic-bezier(.25,.46,.45,.94),border-color .26s,box-shadow .26s;scroll-snap-align:start;text-align:left;box-shadow:rgb(0 0 0 / 69%) 0 18px 24px -10px,rgb(0 0 0 / 73%) 0 12px 10px -10px}
+.card:hover,.card:focus{transform:scale(1.055);z-index:3;border-color:rgba(249,249,249,.85);box-shadow:rgb(0 0 0 / 85%) 0 28px 36px -10px,0 0 22px #0063e533}
+.card img{width:100%;height:100%;object-fit:cover;display:block;transition:filter .25s}
+.card:hover img{filter:brightness(.82)}
+.card:after{content:"";position:absolute;inset:48% 0 0;background:linear-gradient(transparent,rgba(4,7,20,.94));pointer-events:none}
+.card .card-info{position:absolute;z-index:1;left:10px;right:9px;bottom:10px;display:flex;align-items:flex-end;justify-content:space-between;gap:5px}
+.card .card-title{font-size:.83rem;font-weight:700;line-height:1.25;text-shadow:0 1px 6px #000;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .rating{font-size:.74rem;color:#7dd3fc;font-weight:700;white-space:nowrap}
+.card .prog{position:absolute;left:0;right:0;bottom:0;height:4px;background:#ffffff38;z-index:2}
+.card .prog i{display:block;height:100%;background:var(--blue2)}
+main>p{padding:25px 4.5%;color:#cbd5e1}
+.section-kicker{color:#9ca3af;font-size:.76rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px}
+.empty-state{padding:30px 4.5%;color:#9ca3af}
+#player{margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;overflow:hidden;background:#040714;color:#f9f9f9;border:0;border-radius:0;padding:0}
+#player::backdrop{background:#040714}
+.stage{position:relative;width:100%;height:100%;background:#000}
+.stage:fullscreen{width:100vw;height:100vh;height:100dvh}
+.stage iframe{width:100%;height:100%;border:0;display:block;background:#000}
+.chrome{position:absolute;inset:0;pointer-events:none;z-index:2;transition:opacity .4s}
+#player.idle .chrome{opacity:0}#player.idle .stage{cursor:none}
+.hot{display:none;position:absolute;top:0;left:0;right:0;height:46px;pointer-events:auto;z-index:1;cursor:default}
+#player.idle .hot{display:block}
+.topbar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;padding:18px 22px 45px;background:linear-gradient(180deg,rgba(4,7,20,.92),#0000)}
+.tinfo{max-width:min(600px,62%);text-shadow:0 1px 6px #000}.tinfo h2{font-size:1.7rem}.tinfo .meta{color:#e5e7eb;font-size:.9rem;margin:4px 0}.tinfo .rsm{color:#7dd3fc;font-size:.85rem}.tinfo .ov{color:#cbd5e1;font-size:.85rem;line-height:1.4;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;pointer-events:auto}
+.tbtn{font:inherit;font-size:.88rem;font-weight:600;border-radius:6px;border:1px solid #ffffff38;background:rgba(12,17,27,.82);color:#f9f9f9;padding:8px 14px;cursor:pointer;text-decoration:none;backdrop-filter:blur(8px)}.tbtn:hover{background:#1f2937;border-color:#ffffff77}.tbtn.icon{padding:8px 11px}.tbtn.red{background:var(--blue);border-color:var(--blue);color:#fff}.tbtn.red:hover{background:var(--blue2);border-color:var(--blue2)}
+.dl{position:absolute;top:64px;right:14px;width:min(300px,92vw);background:rgba(19,21,32,.96);border:1px solid #ffffff24;border-radius:12px;padding:15px;z-index:3;pointer-events:auto;box-shadow:0 14px 36px #000c;backdrop-filter:blur(12px)}
+.dlhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.seg{display:flex;gap:6px;margin-bottom:4px}.seg button{flex:1;font:inherit;border-radius:6px;border:1px solid #ffffff26;background:#1a1d29;color:#cbd5e1;padding:7px 0;cursor:pointer}.seg button.on{background:var(--blue);border-color:var(--blue);color:#fff}.qlist{display:grid;gap:6px;margin-bottom:12px}.qlist label{display:flex;gap:8px;align-items:center;font-size:.9rem;color:#e5e7eb;cursor:pointer}.dlnote{font-size:.75rem;color:#9ca3af;line-height:1.4;margin-top:10px}.dlstat{min-height:1.1em;font-size:.8rem;line-height:1.45;margin:9px 0 0;color:#e5e7eb;overflow-wrap:anywhere}.dlstat a,.dlnote a{color:#7dd3fc}
+#settings{margin:auto;width:min(430px,92vw);background:var(--panel);color:#f9f9f9;border:1px solid #ffffff24;border-radius:12px;padding:22px;box-shadow:0 20px 50px #000c}#settings::backdrop{background:rgba(4,7,20,.82);backdrop-filter:blur(4px)}#settings h3{margin-bottom:6px}#settings label{display:block;font-size:.85rem;color:#cbd5e1;margin:12px 0 6px}#settings input{width:100%;background:#0c111b;border-color:#ffffff2a}.snote{font-size:.78rem;color:#9ca3af;line-height:1.4;margin-top:8px}.srow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}.sub{background:none;border:none;color:#7dd3fc;text-decoration:underline;padding:4px 0;cursor:pointer;font:inherit}
+footer{padding:36px 4.5%;color:#9ca3af;font-size:.8rem;line-height:1.6;border-top:1px solid #ffffff12;background:rgba(4,7,20,.7)}
+@media(max-width:760px){header{gap:12px;padding:13px 4%;flex-wrap:wrap}h1{font-size:1.45rem}#tabs{order:3;flex-basis:100%;gap:16px}#search{margin-left:auto;width:42vw;min-width:120px}#hero{min-height:62vh;padding:16% 5% 18%;background-position:58% center}#hero:before{background:linear-gradient(0deg,var(--bg) 4%,rgba(4,7,20,.78) 45%,rgba(4,7,20,.2) 100%),linear-gradient(90deg,rgba(4,7,20,.72),transparent)}#hero h2{font-size:2.4rem}#hero p{font-size:.92rem;max-width:95%}#hubs{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:-24px;padding-bottom:14px}#hero[hidden]+#hubs{margin-top:16px}.hub{height:64px;font-size:.85rem}section{padding-left:4%;padding-right:4%}section h3{font-size:1.1rem}.card{flex-basis:clamp(128px,34vw,170px)}.topbar{padding:12px}.tinfo{max-width:100%}.tinfo h2{font-size:1.25rem}.tctrl{justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>KAI<span>FLIX</span></h1><nav id="tabs" aria-label="Browse categories"></nav><input id="search" type="search" placeholder="Search titles..." aria-label="Search movies, shows, anime"><button id="gear" aria-label="Settings" title="Settings">⚙</button></header>
+<div id="hero" hidden></div>
+<div id="hubs" aria-label="Quick collections"></div>
+<main></main>
+<dialog id="player"></dialog>
+<dialog id="settings">
+  <form id="sform" method="dialog">
+    <h3>Settings</h3>
+    <label for="skey">TMDB API key (v3)</label>
+    <input id="skey" placeholder="TMDB API key" spellcheck="false">
+    <p class="snote">A working key is already built in — only change it if movies &amp; TV stop loading (rate limit or revoked key). Free keys: themoviedb.org → Settings → API.</p>
+    <div class="srow">
+      <button class="red">Save</button>
+      <button type="button" id="sreset" class="sub">Reset to built-in</button>
+      <button type="button" id="sclose" class="sub">Cancel</button>
+    </div>
+  </form>
+</dialog>
+<footer>KAIFLIX  •  Your next favorite is one click away. Full playback via Vidy embeds (vidy.st). This product uses the TMDB API but is not endorsed or certified by TMDB. Watch provider data by JustWatch. Anime data by AniList.</footer>
+<script>
+const $ = s => document.querySelector(s);
+const IMG = "https://image.tmdb.org/t/p/";
+const ACCENT = "0063E5";
+const ATTRS = ["aria-label"];
+
+const BUILTIN_KEY = "269890f657dddf4635473cf4cf456576"; // built-in TMDB v3 key
+let key = BUILTIN_KEY; // Settings → Save can override it (stored as sbKey)
+try { const saved = localStorage.getItem("sbKey"); if (saved) key = saved; } catch {}
+let mode = "movie";        // movie | tv | anime
+let current = null;        // open player: { key, type, id, ep, title, poster }
+let lastSave = 0;
+let heroCache = null;
+let rowsCache = [];        // [{ title, items }]
+let homeState = null;
+let dlOpen = false;
+let idleT = 0;
+
+let hist = {};
+try { const h = JSON.parse(localStorage.getItem("sbHistory") || "{}"); if (h && typeof h === "object") hist = h; } catch {}
+const hkey = x => x.type + ":" + x.id;
+function saveHist() {
+  const entries = Object.values(hist);
+  if (entries.length > 30) {
+    entries.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    for (const x of entries.slice(30)) delete hist[hkey(x)];
+  }
+  try { localStorage.setItem("sbHistory", JSON.stringify(hist)); } catch {}
+}
+
+function el(tag, props = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v == null) continue;
+    if (ATTRS.includes(k)) n.setAttribute(k, v);
+    else n[k] = v;
+  }
+  n.append(...kids.filter(Boolean));
+  return n;
+}
+const strip = html => { try { return new DOMParser().parseFromString(html || "", "text/html").body.textContent || ""; } catch { return ""; } };
+const fmt = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); };
+
+async function api(path, params = {}) {
+  const [endpoint, existing = ""] = path.split("?");
+  const q = new URLSearchParams(existing);
+  q.set("api_key", key);
+  for (const [k, v] of Object.entries(params)) q.set(k, v);
+  const r = await fetch("https://api.themoviedb.org/3" + endpoint + "?" + q);
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+async function anili(query, variables = {}) {
+  const r = await fetch("https://graphql.anilist.co", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ query, variables })
+  });
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+
+const AF = "id title{romaji english} description coverImage{extraLarge} bannerImage episodes averageScore seasonYear format";
+const ANIME_LISTS = [
+  ["Trending Anime", "query{Page(perPage:24){media(type:ANIME,sort:TRENDING_DESC,isAdult:false){" + AF + "}}}"],
+  ["All-Time Popular", "query{Page(perPage:24){media(type:ANIME,sort:POPULARITY_DESC,isAdult:false){" + AF + "}}}"],
+  ["Top Rated", "query{Page(perPage:24){media(type:ANIME,sort:SCORE_DESC,isAdult:false){" + AF + "}}}"]
+];
+const ANIME_SEARCH = "query($q:String){Page(perPage:24){media(type:ANIME,search:$q,isAdult:false){" + AF + "}}}";
+const LISTS = {
+  movie: [
+    ["Trending This Week", "/trending/movie/week"],
+    ["Popular Movies", "/movie/popular"],
+    ["Now Playing in Theaters", "/movie/now_playing"],
+    ["Top Rated Movies", "/movie/top_rated"],
+    ["Coming Soon", "/movie/upcoming"],
+    ["Action & Adventure", "/discover/movie?with_genres=28"],
+    ["Comedy Picks", "/discover/movie?with_genres=35"],
+    ["Horror Nights", "/discover/movie?with_genres=27"],
+    ["Science Fiction", "/discover/movie?with_genres=878"]
+  ],
+  tv: [
+    ["Trending This Week", "/trending/tv/week"],
+    ["Popular TV Shows", "/tv/popular"],
+    ["Top Rated Series", "/tv/top_rated"],
+    ["Airing Today", "/tv/airing_today"],
+    ["Currently On Air", "/tv/on_the_air"],
+    ["Crime & Mystery", "/discover/tv?with_genres=80"],
+    ["Comedy Series", "/discover/tv?with_genres=35"],
+    ["Sci-Fi & Fantasy", "/discover/tv?with_genres=10765"]
+  ]
+};
+const QUALITIES = [["2160p", "4K Ultra HD"], ["1080p", "Full HD"], ["720p", "HD"], ["480p", "SD"]];
+
+function poster(m, type) {
+  if (type === "anime") return (m.coverImage || {}).extraLarge || "";
+  return m.poster_path ? IMG + "w342" + m.poster_path : "";
+}
+function norm(m, type) {
+  if (type === "anime") return {
+    type, id: m.id,
+    title: ((m.title || {}).english || (m.title || {}).romaji) || "",
+    poster: poster(m, type),
+    backdrop: m.bannerImage || poster(m, type),
+    overview: strip(m.description),
+    rating: m.averageScore ? (m.averageScore / 10).toFixed(1) : "",
+    year: m.seasonYear || "",
+    sub: [m.format, m.episodes ? m.episodes + " eps" : ""].filter(Boolean).join(" • ")
+  };
+  return {
+    type, id: m.id,
+    title: m.title || m.name || "",
+    poster: poster(m, type),
+    backdrop: m.backdrop_path ? IMG + "original" + m.backdrop_path : poster(m, type),
+    overview: m.overview || "",
+    rating: m.vote_average ? m.vote_average.toFixed(1) : "",
+    year: (m.release_date || m.first_air_date || "").slice(0, 4),
+    sub: type === "tv" ? "TV Series" : "Movie"
+  };
+}
+
+/* ---- Vidy embed URLs (https://www.vidy.st/#docs) ---- */
+function vidySrc(item, ep, progress) {
+  const p = new URLSearchParams({ color: ACCENT, autoplay: "true" });
+  if (item.type !== "movie") {
+    p.set("nextEpisode", "true");
+    p.set("episodeSelector", "true");
+    p.set("autoplayNextEpisode", "true");
+  }
+  if (progress > 10) p.set("progress", String(Math.floor(progress)));
+  const s = ep ? ep[0] : 1, e = ep ? ep[1] : 1;
+  if (item.type === "movie") return "https://vidy.st/movie/" + item.id + "?" + p;
+  if (item.type === "tv") return "https://vidy.st/tv/" + item.id + "/" + s + "/" + e + "?" + p;
+  return "https://vidy.st/anime/" + item.id + "/" + e + "?" + p;
+}
+function watchUrl(item, ep) {
+  const s = ep ? ep[0] : 1, e = ep ? ep[1] : 1;
+  if (item.type === "movie") return "https://vidy.st/movie/" + item.id;
+  if (item.type === "tv") return "https://vidy.st/tv/" + item.id + "/" + s + "/" + e;
+  return "https://vidy.st/anime/" + item.id + "/" + e;
+}
+
+/* ---- continue watching ---- */
+function contItems() {
+  return Object.values(hist)
+    .filter(x => x.title && x.progress > 10 && (!x.duration || x.progress < x.duration * 0.95))
+    .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+    .slice(0, 20);
+}
+
+function card(item) {
+  const c = el("button", { className: "card", "aria-label": "Play " + item.title, onclick: () => open_(item) },
+    el("img", { src: item.poster, alt: item.title, loading: "lazy" }),
+    el("div", { className: "card-info" },
+      el("span", { className: "card-title", textContent: item.title }),
+      item.rating ? el("span", { className: "rating", textContent: "★ " + item.rating }) : null));
+  if (item.progress && item.duration)
+    c.append(el("div", { className: "prog" }, el("i", { style: "width:" + Math.min(100, item.progress / item.duration * 100) + "%" })));
+  return c;
+}
+function row(title, items) {
+  const cards = items.filter(m => m.poster).map(card);
+  if (!cards.length) return null;
+  return el("section", {},
+    el("h3", { textContent: title }),
+    el("div", { className: "row" }, ...cards));
+}
+function renderMain() {
+  const cont = contItems();
+  $("main").replaceChildren(...[cont.length ? row("Continue Watching", cont) : null, ...rowsCache.map(r => row(r.title, r.items))].filter(Boolean));
+}
+function renderHero() {
+  const hero = $("#hero");
+  if (!heroCache) { hero.hidden = true; return; }
+  hero.hidden = false;
+  hero.style.backgroundImage = 'url("' + (heroCache.backdrop || heroCache.poster) + '")';
+  hero.replaceChildren(
+    el("div", { className: "eyebrow", textContent: "KAIFLIX  •  FEATURED" }),
+    el("h2", { textContent: heroCache.title }),
+    el("div", { className: "hero-meta", textContent: [heroCache.year, heroCache.rating ? "★ " + heroCache.rating : "", heroCache.sub].filter(Boolean).join("   •   ") }),
+    el("p", { textContent: (heroCache.overview || "Discover your next favorite.").slice(0, 300) + ((heroCache.overview || "").length > 300 ? "…" : "") }),
+    el("div", { className: "hero-actions" },
+      el("button", { className: "red", textContent: "▶  Watch Now", onclick: () => open_(heroCache) }),
+      el("button", { className: "more", textContent: "ⓘ  Details", onclick: () => open_(heroCache) })));
+}
+/* ---- open & play ---- */
+async function open_(item) {
+  try {
+    if (item.type === "anime") return play(item);
+    const path = item.type === "tv" ? "/tv/" + item.id : "/movie/" + item.id;
+    const m = await api(path, { append_to_response: "videos,watch/providers" });
+    const d = norm(m, item.type);
+    const vids = ((m.videos || {}).results || []).filter(v => v.site === "YouTube");
+    d.trailerKey = ((vids.find(v => v.type === "Trailer") || vids[0] || {}).key) || "";
+    d.whereLink = ((((m["watch/providers"] || {}).results || {}).US || {}).link) || "";
+    d.sub = item.type === "tv"
+      ? "TV • " + (m.number_of_seasons || "?") + " season" + (m.number_of_seasons === 1 ? "" : "s")
+      : "Movie • " + (m.runtime || "?") + " min";
+    play(d);
+  } catch {
+    alert("Couldn't load this title. Check your connection.");
+  }
+}
+
+/* ---- Netflix-style full-screen theater ---- */
+function play(item) {
+  const k = hkey(item);
+  const prev = hist[k];
+  const ep = item.type === "movie" ? null : ((prev && prev.ep) || [1, 1]);
+  const resume = prev && (ep ? prev.ep && prev.ep[0] === ep[0] && prev.ep[1] === ep[1] : true) ? (prev.progress || 0) : 0;
+  const d = $("#player");
+  current = { key: k, type: item.type, id: item.id, ep, title: item.title, poster: item.poster };
+  const frame = el("iframe", {
+    src: vidySrc(item, ep, resume),
+    allow: "encrypted-media; autoplay *; fullscreen *",
+    allowFullscreen: true,
+    title: item.title
+  });
+  const ctrl = [
+    item.trailerKey ? el("a", { className: "tbtn", textContent: "Trailer ↗", href: "https://youtu.be/" + item.trailerKey, target: "_blank" }) : null,
+    item.whereLink ? el("a", { className: "tbtn", textContent: "Where to watch ↗", href: item.whereLink, target: "_blank" }) : null,
+    el("button", { className: "tbtn", "aria-label": "Download options", textContent: "⬇ Download", onclick: toggleDl }),
+    el("button", { className: "tbtn icon", "aria-label": "Toggle fullscreen", textContent: "⛶", onclick: toggleFS }),
+    el("button", { className: "tbtn icon", "aria-label": "Close player", textContent: "✕", onclick: () => d.close() })
+  ].filter(Boolean);
+  d.replaceChildren(
+    el("div", { className: "stage" },
+      frame,
+      el("div", { className: "hot" }),
+      el("div", { className: "chrome" },
+        el("div", { className: "topbar" },
+          el("div", { className: "tinfo" },
+            el("h2", { textContent: item.title }),
+            el("p", { className: "meta", textContent: [item.year, item.rating ? "★ " + item.rating : "", item.sub].filter(Boolean).join(" • ") || "—" }),
+            ...(resume > 10 ? [el("p", { className: "rsm", textContent: "⏵ Resuming from " + fmt(resume) })] : []),
+            ...(item.overview ? [el("p", { className: "ov", textContent: item.overview })] : [])),
+          el("div", { className: "tctrl" }, ...ctrl))),
+      dlPanel()));
+  dlOpen = false;
+  if (!d.open) d.showModal();
+  wake();
+}
+
+/* auto-hiding chrome: any mouse activity over the page wakes it; 3.2s idle fades it */
+function wake() {
+  const d = $("#player");
+  if (!d.open) return;
+  d.classList.remove("idle");
+  clearTimeout(idleT);
+  idleT = setTimeout(() => { if (!dlOpen) d.classList.add("idle"); }, 3200);
+}
+$("#player").addEventListener("mousemove", wake);
+document.addEventListener("fullscreenchange", wake);
+
+function toggleFS() {
+  const stage = document.querySelector("#player .stage");
+  if (document.fullscreenElement) {
+    const p = document.exitFullscreen();
+    if (p && p.catch) p.catch(() => {});
+  } else if (stage && stage.requestFullscreen) {
+    stage.requestFullscreen().catch(() => {});
+  }
+}
+
+/* ---- download menu: attempts a real in-page download (fetch + save), falls back to a manual link ---- */
+function dlPanel() {
+  return el("div", { className: "dl", hidden: true },
+    el("div", { className: "dlhead" },
+      el("strong", { textContent: "Download" }),
+      el("button", { className: "tbtn icon", "aria-label": "Close download menu", textContent: "✕", onclick: toggleDl })),
+    el("p", { className: "dlnote", style: "margin:6px 0 6px", textContent: "Format" }),
+    el("div", { className: "seg" },
+      el("button", { type: "button", className: "on", textContent: "MP4", onclick: e => segPick(e.target) }),
+      el("button", { type: "button", textContent: "MKV", onclick: e => segPick(e.target) })),
+    el("p", { className: "dlnote", style: "margin:6px 0 6px", textContent: "Quality" }),
+    el("div", { className: "qlist" },
+      ...QUALITIES.map(([q, label], i) =>
+        el("label", {},
+          el("input", { type: "radio", name: "q", value: q, checked: i === 1 }),
+          q + " — " + label))),
+    el("button", { className: "tbtn red", style: "width:100%", textContent: "⬇ Download video source", onclick: dlGo }),
+    el("p", { className: "dlstat", role: "status" }),
+    el("p", { className: "dlnote", textContent: "Downloads the video file directly to this device instead of opening it. Vidy streams via adaptive HLS, so a direct file only exists when the source provides one — if it doesn't, you'll get a one-click link to the exact title on vidy.st to save it from there." }));
+}
+function toggleDl() {
+  const p = document.querySelector("#player .dl");
+  if (!p) return;
+  p.hidden = !p.hidden;
+  dlOpen = !p.hidden;
+  wake();
+}
+function segPick(btn) {
+  [...btn.parentNode.children].forEach(b => b.classList.toggle("on", b === btn));
+}
+function dlName(item, q, fmt) {
+  const clean = s => (s || "").replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, " ").trim().slice(0, 120) || "video";
+  let n = item.title || "video";
+  if (item.ep) n += " S" + String(item.ep[0]).padStart(2, "0") + "E" + String(item.ep[1]).padStart(2, "0");
+  return clean(n) + (q ? " (" + q + ")" : "") + "." + fmt;
+}
+function saveBlob(blob, name) {
+  const u = URL.createObjectURL(blob);
+  const a = el("a", { href: u, download: name });
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 30000);
+}
+function dlSet(...msg) {
+  const s = document.querySelector("#player .dlstat");
+  if (s) s.replaceChildren(...[].concat(...msg));
+}
+async function dlGo() {
+  if (!current) return;
+  const p = document.querySelector("#player .dl");
+  const q = (p.querySelector("input[name=q]:checked") || {}).value || "";
+  const fmt = ((p.querySelector(".seg .on") || {}).textContent || "mp4").toLowerCase();
+  const u = watchUrl(current, current.ep) + "?color=" + ACCENT + "&quality=" + encodeURIComponent(q) + "&format=" + fmt;
+  const name = dlName(current, q, fmt);
+  const btn = p.querySelector(".tbtn.red");
+  btn.disabled = true;
+  btn.textContent = "⬇ Downloading…";
+  dlSet("Contacting the video source…");
+  try {
+    const r = await fetch(u, { mode: "cors", credentials: "omit", redirect: "follow" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const ty = r.headers.get("content-type") || "";
+    if (ty.includes("text/html")) throw new Error("no file");
+    const len = +r.headers.get("content-length") || 0;
+    if (r.body && r.body.getReader) {
+      const reader = r.body.getReader();
+      const parts = [];
+      let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        parts.push(value);
+        got += value.length;
+        dlSet("Downloading " + (len ? Math.min(100, Math.round(got / len * 100)) + "%" : (got > 1048576 ? (got / 1048576).toFixed(1) + " MB" : Math.round(got / 1024) + " KB")) + " — " + name);
+      }
+      saveBlob(new Blob(parts, { type: ty || "video/mp4" }), name);
+    } else {
+      saveBlob(await r.blob(), name);
+    }
+    dlSet("✔ Saved " + name + " — check your downloads.");
+  } catch {
+    saveBlob(new Blob(['<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=' + u.replace(/"/g, "&quot;") + '"><title>' + name + "</title>"], { type: "text/html" }), name.replace(/\.(mp4|mkv)$/i, "") + ".html");
+    dlSet("The source blocked direct downloading from this page, so we saved a launcher that opens the video source and starts your download. You can also ", el("a", { href: u, target: "_blank", rel: "noopener noreferrer", textContent: "open vidy.st manually ↗" }), ".");
+  }
+  btn.disabled = false;
+  btn.textContent = "⬇ Download video source";
+}
+
+$("#player").addEventListener("close", () => {
+  if (document.fullscreenElement) {
+    const p = document.exitFullscreen();
+    if (p && p.catch) p.catch(() => {});
+  }
+  clearTimeout(idleT);
+  dlOpen = false;
+  saveHist();
+  current = null;
+  const d = $("#player");
+  d.classList.remove("idle");
+  d.replaceChildren();
+  renderMain();
+});
+
+/* ---- Vidy postMessage: PLAYER_EVENT + MEDIA_DATA ---- */
+window.addEventListener("message", e => {
+  if (!current) return;
+  let msg;
+  try { msg = typeof e.data === "string" ? JSON.parse(e.data) : null; } catch { msg = null; }
+  if (!msg || typeof msg !== "object") return;
+
+  if ((msg.event === "timeupdate" || msg.event === "play" || msg.event === "pause") && typeof msg.currentTime === "number") {
+    track(msg.currentTime, typeof msg.duration === "number" ? msg.duration : 0);
+  } else if (msg.event === "ended") {
+    const entry = hist[current.key];
+    if (entry) { entry.progress = 0; entry.finished = true; saveHist(); }
+  } else if (msg.type === "MEDIA_DATA" && typeof msg.data === "string") {
+    let d = null;
+    try { d = JSON.parse(msg.data); } catch {}
+    if (!d || typeof d !== "object") { try { d = Object.fromEntries(new URLSearchParams(msg.data)); } catch {} }
+    if (d && typeof d === "object") mediaData(d);
+  }
+});
+
+function entryFor() {
+  return hist[current.key] || (hist[current.key] = { type: current.type, id: current.id, progress: 0 });
+}
+function track(t, dur) {
+  if (!current || !isFinite(t) || t < 0) return;
+  const entry = entryFor();
+  entry.title = entry.title || current.title;
+  entry.poster = entry.poster || current.poster;
+  entry.progress = t;
+  entry.ep = current.ep;
+  if (dur > 0) entry.duration = dur;
+  delete entry.finished;
+  entry.updatedAt = Date.now();
+  const now = Date.now();
+  if (now - lastSave > 3000) { lastSave = now; saveHist(); }
+}
+function deepFind(obj, names, want, depth = 0) {
+  if (depth > 4 || obj == null || typeof obj !== "object") return undefined;
+  let found;
+  for (const [k, v] of Object.entries(obj)) {
+    if (names.includes(k.toLowerCase()) && typeof v === want && (want !== "number" || isFinite(v))) found = v;
+    else if (v && typeof v === "object") { const r = deepFind(v, names, want, depth + 1); if (r !== undefined) found = r; }
+  }
+  return found;
+}
+function mediaData(d) {
+  const progress = deepFind(d, ["progress", "currenttime", "time", "position", "seconds"], "number");
+  const duration = deepFind(d, ["duration", "totalduration", "length"], "number");
+  const episode = deepFind(d, ["episode", "episodenumber", "currentepisode", "ep"], "number");
+  const season = deepFind(d, ["season", "seasonnumber", "currentseason"], "number");
+  if (progress === undefined && episode === undefined) return;
+  const entry = entryFor();
+  entry.title = entry.title || current.title;
+  entry.poster = entry.poster || current.poster;
+  if (typeof progress === "number" && progress >= 0) entry.progress = progress;
+  if (typeof duration === "number" && duration > 0) entry.duration = duration;
+  if (typeof episode === "number" && episode >= 1) {
+    entry.ep = [typeof season === "number" && season >= 1 ? season : ((entry.ep && entry.ep[0]) || 1), Math.floor(episode)];
+    current.ep = entry.ep;
+  }
+  entry.updatedAt = Date.now();
+  saveHist();
+}
+
+/* ---- tabs / views ---- */
+const MODES = [["movie", "Movies"], ["tv", "TV Shows"], ["anime", "Anime"]];
+$("#tabs").replaceChildren(...MODES.map(([m, label]) =>
+  el("button", { className: m === "movie" ? "on" : "", textContent: label, onclick: () => setMode(m) })));
+const HUBS = [
+  { label: "Movies", match: "movie", run: () => setMode("movie") },
+  { label: "TV Shows", match: "tv", run: () => setMode("tv") },
+  { label: "Anime", match: "anime", run: () => setMode("anime") },
+  { label: "Trending", run: () => scrollRow(/trending/i) },
+  { label: "Top Rated", run: () => scrollRow(/top rated/i) }
+];
+function scrollRow(re) {
+  const sec = [...document.querySelectorAll("main section")].find(s => re.test((s.querySelector("h3") || {}).textContent || "")) || document.querySelector("main section");
+  if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function renderHubs() {
+  $("#hubs").replaceChildren(...HUBS.map(h =>
+    el("button", { type: "button", className: "hub" + (h.match === mode ? " on" : ""), onclick: h.run },
+      el("span", { textContent: h.label }))));
+}
+function renderTabs() {
+  [...$("#tabs").children].forEach((b, i) => b.classList.toggle("on", MODES[i][0] === mode));
+  renderHubs();
+}
+
+async function setMode(m) {
+  mode = m;
+  renderTabs();
+  $("#search").value = "";
+  await load();
+}
+async function load() {
+  try {
+    $("main").replaceChildren(el("p", { textContent: "Loading your next watch..." }));
+    if (mode === "anime") {
+      const data = await Promise.all(ANIME_LISTS.map(l => anili(l[1])));
+      rowsCache = ANIME_LISTS.map((l, i) => ({ title: l[0], items: (((data[i].data || {}).Page || {}).media || []).map(x => norm(x, "anime")) }));
+    } else {
+      const lists = LISTS[mode];
+      const data = await Promise.all(lists.map(l => api(l[1])));
+      rowsCache = lists.map((l, i) => ({ title: l[0], items: (data[i].results || []).map(x => norm(x, mode)) }));
+    }
+    heroCache = (rowsCache[0] && rowsCache[0].items.find(x => x.backdrop)) || (rowsCache[0] && rowsCache[0].items[0]) || null;
+    homeState = { hero: heroCache, rows: rowsCache };
+    renderHero(); renderMain();
+  } catch {
+    if (mode === "anime") { heroCache = null; renderHero(); $("main").replaceChildren(el("p", { textContent: "Couldn't load AniList. Check your connection." })); }
+    else {
+      heroCache = null; renderHero();
+      rowsCache = [];
+      $("main").replaceChildren(
+        el("p", { textContent: "Couldn't load movies & TV — the TMDB key may be rate-limited or your connection is down." }),
+        el("section", {}, el("button", { className: "red", textContent: "⚙ Open Settings", onclick: () => $("#gear").click() })));
+    }
+  }
+}
+
+let timer;
+$("#search").oninput = e => {
+  clearTimeout(timer);
+  timer = setTimeout(async () => {
+    const q = e.target.value.trim();
+    if (!q) {
+      if (homeState) { heroCache = homeState.hero; rowsCache = homeState.rows; renderHero(); renderMain(); }
+      return;
+    }
+    try {
+      if (mode === "anime") {
+        const r = await anili(ANIME_SEARCH, { q });
+        rowsCache = [{ title: 'Anime results for "' + q + '"', items: (((r.data || {}).Page || {}).media || []).map(x => norm(x, "anime")) }];
+      } else {
+        const r = await api("/search/" + mode, { query: q });
+        rowsCache = [{ title: 'Results for "' + q + '"', items: (r.results || []).map(x => norm(x, mode)) }];
+      }
+      if (q !== $("#search").value.trim()) return;
+      heroCache = null; renderHero(); renderMain();
+    } catch {
+      $("main").replaceChildren(el("p", { textContent: "Search failed. Check your connection." }));
+    }
+  }, 350);
+};
+
+/* ---- settings (gear): change the TMDB key if ever needed ---- */
+$("#gear").onclick = () => { $("#skey").value = key; $("#settings").showModal(); };
+$("#sclose").onclick = () => $("#settings").close();
+$("#sreset").onclick = () => {
+  key = BUILTIN_KEY;
+  try { localStorage.removeItem("sbKey"); } catch {}
+  $("#settings").close();
+  load();
+};
+$("#sform").onsubmit = e => {
+  e.preventDefault();
+  const v = $("#skey").value.trim();
+  key = v || BUILTIN_KEY;
+  try { v && v !== BUILTIN_KEY ? localStorage.setItem("sbKey", v) : localStorage.removeItem("sbKey"); } catch {}
+  $("#settings").close();
+  load();
+};
+
+renderTabs();
+load();
+</script>
+</body>
+</html>
